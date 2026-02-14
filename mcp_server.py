@@ -12,12 +12,67 @@ docs = {
     "spec.txt": "These specifications define the technical requirements for the equipment.",
 }
 
-# TODO: Write a tool to read a doc
-# TODO: Write a tool to edit a doc
-# TODO: Write a resource to return all doc id's
-# TODO: Write a resource to return the contents of a particular doc
-# TODO: Write a prompt to rewrite a doc in markdown format
-# TODO: Write a prompt to summarize a doc
+# --- Tools ---
+
+@mcp.tool()
+def read_doc(doc_id: str) -> str:
+    """Read the contents of a document by its ID."""
+    if doc_id not in docs:
+        return f"Error: Document '{doc_id}' not found."
+    return docs[doc_id]
+
+
+@mcp.tool()
+def edit_doc(doc_id: str, new_content: str) -> str:
+    """Edit a document's content by its ID."""
+    if doc_id not in docs:
+        return f"Error: Document '{doc_id}' not found."
+    docs[doc_id] = new_content
+    return f"Document '{doc_id}' updated successfully."
+
+
+# --- Resources ---
+
+@mcp.resource("docs://documents")
+def list_documents() -> list[str]:
+    """Return all document IDs."""
+    return list(docs.keys())
+
+
+@mcp.resource("docs://documents/{doc_id}")
+def get_document(doc_id: str) -> str:
+    """Return the contents of a particular document."""
+    if doc_id not in docs:
+        return f"Error: Document '{doc_id}' not found."
+    return docs[doc_id]
+
+
+# --- Prompts ---
+
+@mcp.prompt()
+def rewrite_as_markdown(doc_id: str) -> list[dict]:
+    """Rewrite a document in markdown format."""
+    if doc_id not in docs:
+        return [{"role": "user", "content": f"Error: Document '{doc_id}' not found."}]
+    return [
+        {
+            "role": "user",
+            "content": f"Please rewrite the following document in clean, well-structured markdown format:\n\n{docs[doc_id]}",
+        }
+    ]
+
+
+@mcp.prompt()
+def summarize(doc_id: str) -> list[dict]:
+    """Summarize a document concisely."""
+    if doc_id not in docs:
+        return [{"role": "user", "content": f"Error: Document '{doc_id}' not found."}]
+    return [
+        {
+            "role": "user",
+            "content": f"Please provide a concise summary of the following document:\n\n{docs[doc_id]}",
+        }
+    ]
 
 
 if __name__ == "__main__":
